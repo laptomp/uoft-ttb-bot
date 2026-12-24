@@ -111,9 +111,7 @@ export class CourseDatabase {
 	 * @returns A promise of `true` if the course is present, else a promise of `false`
 	 */
 	static async isRecorded(courseId: string): Promise<boolean> {
-		return !!(await CourseTable.findOne({
-			where: { id: courseId },
-		}));
+		return CourseTable.findOne({ where: { id: courseId } }).then((x) => !!x);
 	}
 
 	/**
@@ -122,7 +120,7 @@ export class CourseDatabase {
 	 * @returns A promise of an array of `CourseEntry` representing the courses
 	 */
 	static async getAllCourses(): Promise<Array<CourseEntry>> {
-		return (await CourseTable.findAll()).map((course) => course.dataValues);
+		return CourseTable.findAll().then((courses) => courses.map((course) => course.dataValues));
 	}
 
 	/**
@@ -131,9 +129,11 @@ export class CourseDatabase {
 	 * @returns A promise of a `CourseEntry` representing the course.
 	 */
 	static async getCourseById(courseId: string): Promise<CourseEntry> {
-		if (!await this.isRecorded(courseId)) {
+		if (!(await this.isRecorded(courseId))) {
 			throw new CourseNotFoundError(courseId);
 		}
-		return (await CourseTable.findAll({ where: { id: courseId } }))[0].dataValues;
+		return CourseTable.findAll({ where: { id: courseId } }).then(
+			(response) => response[0].dataValues,
+		);
 	}
 }
