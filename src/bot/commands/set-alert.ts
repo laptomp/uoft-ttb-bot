@@ -118,7 +118,6 @@ module.exports = {
 				time: 60000,
 			});
 			if (["dm", "channel"].includes(confirmation.customId)) {
-				debugger;
 				const alertChannelId =
 					confirmation.customId === "dm"
 						? (await confirmation.user.createDM(true)).id

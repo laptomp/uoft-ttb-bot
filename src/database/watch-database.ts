@@ -2,7 +2,7 @@ import { User } from "discord.js";
 import { DataTypes, Sequelize } from "sequelize";
 import { Course } from "../api";
 import { CourseDatabase } from "./course-database";
-import { InvalidSectionNameError } from "./errors";
+import { CourseAlreadyExistsError, InvalidSectionNameError } from "./errors";
 
 const sequelize = new Sequelize({
 	dialect: "sqlite",
@@ -161,7 +161,9 @@ export class WatchDatabase {
 		messageId: string,
 		channelId: string,
 	): Promise<void> {
-		await CourseDatabase.addCourse(course).catch(() => {});
+		await CourseDatabase.addCourse(course).catch((err) => {
+			if (!(err instanceof CourseAlreadyExistsError)) throw err;
+		});
 
 		await ChannelWatchTable.create({
 			courseId: course.id,
@@ -194,7 +196,9 @@ export class WatchDatabase {
 	 * @returns A promise of an array of `IndividualWatch` representing the watches
 	 */
 	static async getAllIndividualWatches(): Promise<Array<IndividualWatch>> {
-		return (await IndividualWatchTable.findAll()).map((watch) => watch.dataValues);
+		return IndividualWatchTable.findAll().then((watches) =>
+			watches.map((watch) => watch.dataValues),
+		);
 	}
 
 	/**
@@ -204,8 +208,8 @@ export class WatchDatabase {
 	 * @returns A promise of an array of `IndividualWatch` representing the watches
 	 */
 	static async getIndividualWatchesByUser(user: User): Promise<Array<IndividualWatch>> {
-		return (await IndividualWatchTable.findAll({ where: { userId: user.id } })).map(
-			(watch) => watch.dataValues,
+		return IndividualWatchTable.findAll({ where: { userId: user.id } }).then((watches) =>
+			watches.map((watch) => watch.dataValues),
 		);
 	}
 
@@ -216,8 +220,8 @@ export class WatchDatabase {
 	 * @returns A promise of an array of `IndividualWatch` representing the watches
 	 */
 	static async getIndividualWatchesByCourse(course: Course): Promise<Array<IndividualWatch>> {
-		return (await IndividualWatchTable.findAll({ where: { courseId: course.id } })).map(
-			(watch) => watch.dataValues,
+		return IndividualWatchTable.findAll({ where: { courseId: course.id } }).then((watches) =>
+			watches.map((watch) => watch.dataValues),
 		);
 	}
 
@@ -227,7 +231,9 @@ export class WatchDatabase {
 	 * @returns A promise of an array of objects representing the watches
 	 */
 	static async getAllChannelWatches(): Promise<Array<ChannelWatch>> {
-		return (await ChannelWatchTable.findAll()).map((watch) => watch.dataValues);
+		return ChannelWatchTable.findAll().then((watches) =>
+			watches.map((watch) => watch.dataValues),
+		);
 	}
 
 	/**
@@ -237,8 +243,8 @@ export class WatchDatabase {
 	 * @returns A promise of an array of `ChannelWatch` representing the watches
 	 */
 	static async getChannelWatchesByCourse(course: Course): Promise<Array<ChannelWatch>> {
-		return (await ChannelWatchTable.findAll({ where: { courseId: course.id } })).map(
-			(watch) => watch.dataValues,
+		return ChannelWatchTable.findAll({ where: { courseId: course.id } }).then((watches) =>
+			watches.map((watch) => watch.dataValues),
 		);
 	}
 }

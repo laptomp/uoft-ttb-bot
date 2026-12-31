@@ -3,9 +3,7 @@ import { Course, CourseSection } from "../../api";
 import { sortSections } from "../../utils";
 import path from "path";
 
-export async function getCourseSectionsEmbed(
-	course: Course,
-): Promise<[EmbedBuilder, AttachmentBuilder]> {
+export function getCourseSectionsEmbed(course: Course): [EmbedBuilder, AttachmentBuilder] {
 	let descriptionContent = `This course is offered in the ${course.sectionCode === "F" ? "Fall" : "Winter"}`;
 
 	course.sections = sortSections(course.sections);
