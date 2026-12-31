@@ -39,7 +39,7 @@ if (!config.clientId || !process.env.CLIENT_SECRET || !process.env.TOKEN) {
 
 /* -- Client Setup -- */
 
-const discordClient: Client = new Client({
+export const discordClient: Client = new Client({
 	intents: [
 		GatewayIntentBits.GuildMessages,
 		GatewayIntentBits.GuildMessageReactions,
